@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="card">
+    <h2 class="heading">Booklet Verification</h2>
+    <p class="subheading">Enter 5-digit code to validate participant</p>
+
+    {% if error %}
+        <div class="error-area">{{ error }}</div>
+    {% endif %}
+
+    {% if success %}
+
+        {% if taken_by %}
+                <div class="success-area">
+                    Booklet is taken by <strong>{{ taken_by }}</strong>.
+                </div>
+                <div style="text-align:center; margin: 1.5em 0;">
+                    <a href="{% url 'code_verification' %}" class="btn btn-primary">Go to Verify Page</a>
+                </div>
+        {% endif %}
+
+        <div class="details">
+            <div><strong>Name:</strong> {{ user_name }}</div>
+            <div><strong>Mobile:</strong> {{ mobile }}</div>
+            <div><strong>City:</strong> {{ city }}</div>
+            <div><strong>Booklet Type:</strong> {{ booklet_type }}</div>
+        </div>
+
+        {% if not taken_by %}
+        <form method="post" action="{% url 'participant_details' %}">
+            {% csrf_token %}
+            <input type="hidden" name="code" value="{{ code }}">
+
+            <label for="taken-by">Name of person taking booklet</label>
+            <input
+                type="text"
+                id="taken-by"
+                name="taken_by"
+                required
+                class="taken-by-input"
+            >
+
+            <button type="submit" class="btn btn-success">
+                Mark Booklet as Taken
+            </button>
+        </form>
+        {% endif %}
+
+    {% else %}
+        <form method="post" autocomplete="off" id="code-form">
+            {% csrf_token %}
+            <input
+                type="text"
+                name="code"
+                id="code-input"
+                maxlength="6"
+                pattern="\d{5}|[a-zA-Z]\d{5}"
+                placeholder="Enter Code (e.g. a12345 or A12345)"
+                required
+                class="code-input"
+                value="{{ code|default:'' }}"
+            >
+
+            <button type="submit" class="btn-verify">
+                Verify Code
+            </button>
+
+        </form>
+    {% endif %}
+
+
+    {% if recent_activity %}
+    <div class="recent-activity-card modern">
+        <h3 class="recent-activity-heading" style="color:#f7255e; border-left:4px solid #f7255e; padding-left:10px; margin-bottom:1.2em;">Recent Activity</h3>
+        <div class="recent-activity-list-modern">
+            {% for item in recent_activity %}
+            <div class="recent-activity-item-modern">
+                <div class="activity-date">
+                    {{ item.taken_at|date:'Y-m-d' }}<br>{{ item.taken_at|date:'H:i' }}
+                </div>
+                <div class="activity-message">
+                    Validated {{ item.user_name }}
+                </div>
+                <div class="activity-status">
+                    <span class="activity-check">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                          <circle cx="12" cy="12" r="12" fill="#eafaf1"/>
+                          <path d="M8 12.5L11 15.5L16 10.5" stroke="#7c4dff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}
+

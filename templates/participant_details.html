@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block title %}Participant Details{% endblock %}
+
+{% block content %}
+
+<div class="card">
+    <h2 class="heading">Participant Details</h2>
+    <p class="subheading">Booklet successfully marked as taken</p>
+
+    <div class="details">
+        <div><strong>Name:</strong> {{ user_name }}</div>
+        <div><strong>Mobile:</strong> {{ mobile }}</div>
+        <div><strong>City:</strong> {{ city }}</div>
+        <div><strong>Booklet Type:</strong> {{ booklet_type }}</div>
+        <div>
+            <strong>Status:</strong>
+            <span class="status-green">🟢 Booklet Taken</span>
+        </div>
+        <div>
+            <strong>Taken By:</strong> {{ taken_by }}
+        </div>
+    </div>
+
+    <a href="{% url 'code_verification' %}" class="btn btn-primary">
+        Verify Another Booklet
+    </a>
+</div>
+
+{% endblock %}

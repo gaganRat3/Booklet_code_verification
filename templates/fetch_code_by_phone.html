@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card">
+    <h2 class="heading">Fetch Booklet Code by Phone</h2>
+    <form id="phone-form" autocomplete="off">
+        <label for="phone-input">Enter Mobile Number</label>
+        <input type="text" id="phone-input" name="phone" required pattern="\d{10,15}" maxlength="15" class="code-input" placeholder="Mobile Number">
+        <button type="submit" class="btn btn-primary">Fetch Code</button>
+    </form>
+    <div id="result-area" style="margin-top:1em;"></div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var phoneForm = document.getElementById('phone-form');
+    var phoneInput = document.getElementById('phone-input');
+    var resultArea = document.getElementById('result-area');
+    phoneForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        resultArea.innerHTML = '';
+        fetch("{% url 'fetch_code_by_phone' %}", {
+            method: 'POST',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRFToken': getCSRFToken(),
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: 'phone=' + encodeURIComponent(phoneInput.value)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                let html = '<h3>Booklet(s) Found:</h3>';
+                data.results.forEach(function(item) {
+                    html += `
+                    <div style="background:#fff7e6;border-radius:10px;padding:1em;margin-bottom:1em;box-shadow:0 2px 8px #0001;">
+                        <div style="font-size:1.5em;margin-bottom:0.5em;text-align:center;"><span style="background:#ff4081;color:#fff;padding:0.2em 0.7em;border-radius:6px;font-weight:bold;letter-spacing:1px;display:inline-block;min-width:80px;">${item.code}</span></div>
+                        <div><strong>Name:</strong> ${item.user_name}</div>
+                        <div><strong>City:</strong> ${item.city}</div>
+                        <div><strong>Type:</strong> ${item.booklet_type}</div>
+                        <div><strong>Status:</strong> ${item.booklet_status}</div>
+                    </div>`;
+                });
+                html += `<div style="text-align:center; margin-top:2em;">
+                    <a href=\"{% url 'code_verification' %}\" class=\"btn btn-primary\" style=\"max-width:260px;display:inline-block;\">Go to Enter Code Page</a>
+                </div>`;
+                resultArea.innerHTML = html;
+            } else {
+                resultArea.innerHTML = '<span style="color:#d32f2f">' + (data.error || 'Error') + '</span>';
+            }
+        })
+        .catch(() => {
+            resultArea.innerHTML = '<span style="color:#d32f2f">Server error</span>';
+        });
+    });
+    function getCSRFToken() {
+        var name = 'csrftoken';
+        var cookies = document.cookie.split(';');
+        for (var i = 0; i < cookies.length; i++) {
+            var c = cookies[i].trim();
+            if (c.startsWith(name + '=')) {
+                return c.substring(name.length + 1);
+            }
+        }
+        return '';
+    }
+});
+</script>
+{% endblock %}

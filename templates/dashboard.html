@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="card dashboard">
+    <header class="dashboard-header">
+        <h1 class="site-title">Booklet Distribution</h1>
+        <p class="site-subtitle">Verification & Tracking System</p>
+
+    </header>
+
+    <section class="bv-stats">
+        <div class="bv-stat-card success">
+            <div class="bv-stat-label">Validated Today</div>
+            <div class="bv-stat-value">{{ validated_today }}</div>
+        </div>
+
+        <div class="bv-stat-card warning">
+            <div class="bv-stat-label">Pending</div>
+            <div class="bv-stat-value">{{ pending }}</div>
+        </div>
+
+        <div class="bv-stat-card error">
+            <div class="bv-stat-label">Issues</div>
+            <div class="bv-stat-value">{{ issues }}</div>
+        </div>
+    </section>
+
+    <nav class="dashboard-nav" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1em; margin-bottom: 2em;">
+      <a href="{% url 'code_verification' %}" class="nav-btn">
+          Booklet Verification
+      </a>
+      <a href="{% url 'fetch_code_by_phone_ui' %}" class="nav-btn">
+          Fetch Code by Phone
+      </a>
+      <a href="{% url 'upload_excel' %}" class="nav-btn">
+          Upload User Info
+      </a>
+      <a href="/admin/" class="nav-btn nav-btn-outline">
+          Admin Panel
+      </a>
+    </nav>
+
+    <section class="activity">
+        <h2 class="activity-title">Recent Activity</h2>
+          <ul class="activity-list">
+    {% for entry in recent_activity %}
+    <li class="activity-item {% if entry.booklet_status == 'TAKEN' %}success{% else %}warning{% endif %}">
+        <span class="activity-date">
+            {{ entry.taken_at|default:entry.created_at|date:'Y-m-d H:i' }}
+        </span>
+
+        <span class="activity-desc">
+            {% if entry.booklet_status == 'TAKEN' %}
+                Validated {{ entry.user_name }}
+            {% else %}
+                Pending: {{ entry.user_name }}
+            {% endif %}
+        </span>
+
+        <span class="activity-status {% if entry.booklet_status == 'TAKEN' %}success{% else %}warning{% endif %}">
+            {% if entry.booklet_status == 'TAKEN' %}✔️{% else %}⏳{% endif %}
+        </span>
+    </li>
+    {% empty %}
+    <li class="activity-empty">No recent activity.</li>
+    {% endfor %}
+</ul>
+
+
+    </section>
+</div>
+
+{% endblock %}
+
