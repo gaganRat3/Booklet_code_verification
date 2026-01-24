@@ -99,3 +99,33 @@
 
 {% endblock %}
 
+<script>
+function fetchRecentActivity() {
+    fetch("{% url 'recent_activity_api' %}")
+        .then(response => response.json())
+        .then(data => {
+            const container = document.querySelector('.recent-activity-list-modern');
+            if (!container) return;
+            container.innerHTML = '';
+            data.recent_activity.forEach(item => {
+                const [date, time] = item.taken_at.split(' ');
+                container.innerHTML += `
+                <div class="recent-activity-item-modern">
+                    <div class="activity-date">${date || ''}<br>${time || ''}</div>
+                    <div class="activity-message">Validated ${item.user_name}</div>
+                    <div class="activity-status">
+                        <span class="activity-check">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                              <circle cx="12" cy="12" r="12" fill="#eafaf1"/>
+                              <path d="M8 12.5L11 15.5L16 10.5" stroke="#7c4dff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </span>
+                    </div>
+                </div>`;
+            });
+        });
+}
+setInterval(fetchRecentActivity, 5000); // Poll every 5 seconds
+window.onload = fetchRecentActivity;
+</script>
+

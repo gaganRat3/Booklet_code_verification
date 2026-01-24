@@ -8,7 +8,7 @@ ROOT_URLCONF = 'digit_number_code_validation.urls'
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
-ALLOWED_HOSTS = ['*', '07e3fba71961.ngrok-free.app']
+ALLOWED_HOSTS = ['*', '07e3fba71961.ngrok-free.app', 'Code-Verify-BhudevNetwork.pythonanywhere.com']
 
 # Define BASE_DIR as per Django default
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -36,6 +36,7 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 BASE_DIR = Path(__file__).resolve().parent.parent
 INSTALLED_APPS = [
     # ...existing code...
+    'grappelli',
     'booklet',
     'django.contrib.admin',
     'django.contrib.auth',
@@ -63,6 +64,7 @@ TEMPLATES = [
 
 STATIC_URL = '/static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 CSRF_TRUSTED_ORIGINS = [
     'https://07e3fba71961.ngrok-free.app',
 ]

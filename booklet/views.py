@@ -10,6 +10,20 @@ from django.db.models import Q
 import pandas as pd
 from django.contrib import messages
 
+# Real-time recent activity API
+from django.http import JsonResponse
+
+def recent_activity_api(request):
+    recent_activity = BookletCode.objects.order_by('-taken_at', '-created_at')[:5]
+    data = [
+        {
+            "user_name": item.user_name,
+            "taken_at": item.taken_at.strftime("%Y-%m-%d %H:%M") if item.taken_at else "",
+        }
+        for item in recent_activity
+    ]
+    return JsonResponse({"recent_activity": data})
+
 @csrf_exempt
 def fetch_code_by_phone(request):
     if request.method == 'POST' and request.headers.get('x-requested-with') == 'XMLHttpRequest':
@@ -178,6 +192,9 @@ def upload_excel(request):
     if request.method == 'POST' and request.FILES.get('excel_file'):
         excel_file = request.FILES['excel_file']
         try:
+            # Clear all existing codes before uploading new ones
+            BookletCode.objects.all().delete()
+            deletion_message = "All previous data has been deleted. Only the new uploaded Excel data is now stored."
             df = pd.read_excel(excel_file)
             for _, row in df.iterrows():
                 BookletCode.objects.create(
@@ -187,6 +204,7 @@ def upload_excel(request):
                     city=row['city'],
                     booklet_type=row.get('booklet_type', 'GENERAL'),
                 )
+            messages.success(request, deletion_message)
             messages.success(request, "Excel data uploaded successfully!")
         except Exception as e:
             messages.error(request, f"Error uploading Excel: {e}")

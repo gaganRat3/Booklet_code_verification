@@ -30,19 +30,26 @@ document.addEventListener('DOMContentLoaded', function() {
         .then(data => {
             if (data.success) {
                 let html = '<h3>Booklet(s) Found:</h3>';
-                data.results.forEach(function(item) {
+                data.results.forEach(function(item, idx) {
                     html += `
                     <div style="background:#fff7e6;border-radius:10px;padding:1em;margin-bottom:1em;box-shadow:0 2px 8px #0001;">
                         <div style="font-size:1.5em;margin-bottom:0.5em;text-align:center;"><span style="background:#ff4081;color:#fff;padding:0.2em 0.7em;border-radius:6px;font-weight:bold;letter-spacing:1px;display:inline-block;min-width:80px;">${item.code}</span></div>
                         <div><strong>Name:</strong> ${item.user_name}</div>
                         <div><strong>City:</strong> ${item.city}</div>
                         <div><strong>Type:</strong> ${item.booklet_type}</div>
-                        <div><strong>Status:</strong> ${item.booklet_status}</div>
+                        <div><strong>Status:</strong> <span id="status-${idx}"
+                            style="
+                                ${item.booklet_status === 'TAKEN' ? 'color:#d32f2f;font-weight:bold;' : ''}
+                                ${item.booklet_status === 'NOT_TAKEN' ? 'color:#388e3c;font-weight:bold;' : ''}
+                            "
+                        >${item.booklet_status}</span></div>
+                        <div style="margin-top:1em;">
+                            <input type="text" id="taken-by-${idx}" placeholder="Name of person taking booklet" class="code-input" style="margin-bottom:0.5em;" />
+                            <button class="btn btn-success" onclick="markAsTaken('${item.code}', ${idx}, this)">Mark Booklet as Taken</button>
+                            <span id="taken-msg-${idx}" style="margin-left:1em;color:green;"></span>
+                        </div>
                     </div>`;
                 });
-                html += `<div style="text-align:center; margin-top:2em;">
-                    <a href=\"{% url 'code_verification' %}\" class=\"btn btn-primary\" style=\"max-width:260px;display:inline-block;\">Go to Enter Code Page</a>
-                </div>`;
                 resultArea.innerHTML = html;
             } else {
                 resultArea.innerHTML = '<span style="color:#d32f2f">' + (data.error || 'Error') + '</span>';
@@ -52,6 +59,46 @@ document.addEventListener('DOMContentLoaded', function() {
             resultArea.innerHTML = '<span style="color:#d32f2f">Server error</span>';
         });
     });
+    window.markAsTaken = function(code, idx, btn) {
+        var takenByInput = document.getElementById('taken-by-' + idx);
+        var takenBy = takenByInput.value.trim();
+        var statusSpan = document.getElementById('status-' + idx);
+        var msgSpan = document.getElementById('taken-msg-' + idx);
+        if (!takenBy) {
+            msgSpan.style.color = 'red';
+            msgSpan.textContent = 'Enter name!';
+            return;
+        }
+        btn.disabled = true;
+        msgSpan.textContent = 'Processing...';
+        fetch("{% url 'participant_details' %}", {
+            method: 'POST',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRFToken': getCSRFToken(),
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: 'code=' + encodeURIComponent(code) + '&taken_by=' + encodeURIComponent(takenBy)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                statusSpan.textContent = 'TAKEN';
+                msgSpan.style.color = 'green';
+                msgSpan.textContent = 'Booklet marked as taken!';
+            } else {
+                msgSpan.style.color = 'red';
+                msgSpan.textContent = data.error || 'Error';
+                btn.disabled = false;
+            }
+        })
+        .catch(() => {
+            msgSpan.style.color = 'red';
+            msgSpan.textContent = 'Server error';
+            btn.disabled = false;
+        });
+    }
+
     function getCSRFToken() {
         var name = 'csrftoken';
         var cookies = document.cookie.split(';');
